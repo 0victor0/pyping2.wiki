@@ -7,13 +7,17 @@
 4. [Using pyping2](#using_pyping2)
 5. [Reporting](#reporting)
 6. [Example script](#example)
+7. [Version standards](#versionstandards)
 
+<a name="intro"></a>
+##1. Intro
 
-##1. Intro<a name="intro"></a>
+Pyping2 is a Python library for testing network infrastructure. To assit with portability, there is an [accompanying Docker image](https://hub.docker.com/r/victorclark/pyping2/) which is based on Debian. If you have all the dependencies installed on your host machine, you can run pyping2 on your host, but the image takes care of all of this for you.
 
-Pyping2 is a Python library for testing network infrastructure. There is an [accompanying Docker image](https://hub.docker.com/r/victorclark/pyping2/) which is based on Debian. If you have all the dependencies installed on your host machine, you can run pyping2 on your host, but the image takes care of all of this for you.
+[Check out the Docker page](Docker.md) to see how you can run tests in a few commands!
 
-##2. Quickstart<a name="quickstart"></a>
+<a name="quickstart"></a>
+##2. Quickstart
 
 An overview of the workflow:
 
@@ -26,11 +30,13 @@ An overview of the workflow:
 
 At this point, a CSV of test results and pcaps will be written to a timestamped directory under `pyping2_results/`.
 
-##3. Dependencies<a name="dependencies"></a>
+<a name="dependencies"></a>
+##3. Dependencies
 
-To use the library, there are dependencies for GNU/Linux and Python. [Check the Dockerfile](https://github.com/0victor0/Dockerfiles/blob/master/pyping2/Dockerfile) for more information.
+To use the library, there are dependencies for GNU/Linux and Python. Check the Dockerfile [on github](https://github.com/0victor0/Dockerfiles/blob/master/pyping2/Dockerfile) or [on DockerHub](https://hub.docker.com/r/victorclark/pyping2/~/dockerfile/) for more information.
 
-##4. Using pyping2<a name="using_pyping2"></a>
+<a name="using_pyping2"></a>
+##4. Using pyping2
 
 ###Import library and instantiate pyping2 object
 
@@ -77,13 +83,15 @@ To run tests, call the following:
 
 At the moment, this runs lft on the targets.
 
-##5. Reporting<a name="reporting"></a>
+<a name="reporting"></a>
+##5. Reporting
 
 After the test completed, you can generate a report `results_lft.csv` timestamped under `pyping2_results`:
 
         a.report()
 
-##6. Example script<a name="example"></a>
+<a name="example"></a>
+##6. Example script
 
 Here's what an example script would look like (taken from [example.py](example.py):
 
@@ -101,3 +109,21 @@ Here's what an example script would look like (taken from [example.py](example.p
 
 Call your script with `python yourscript.py`
 
+<a name="versionstandards"></a>
+##7. Version standards
+
+This repo is automatically built in Docker, image versions correspond to repo version tags. This is the standard used:
+
+`version x.z.y` where:
+
+        x: major revision
+        y: minor revision
+        z: any hot fixes
+
+Examples:
+
++ Major revision: switching base image, major feature additions 
++ Minor revision: adding new methods, adding source libraries in Dockerfile, e.g. `RUN curl -X GET [URL]`
++ Hotfix: any changes that need to be pushed prior to a minor revision.
+
+A new commit to the master branch will have an accompanying version update.
