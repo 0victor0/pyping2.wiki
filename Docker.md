@@ -1,6 +1,17 @@
 #pyping2 with Docker
 
-##1. Docker
+##Contents
+
+[1. Docker intro](#dockerintro) 
+[2. Production](#production)
+
++ Docker intro: some background on Docker
++ Production: how to use Docker + pyping2 to run tests
+
+<a name="dockerintro"></a>
+##1. Docker intro
+
+###Docker TL;DR
 
 Docker is a virtualization platform that allows applications to run on any
 hardware that is running a Docker engine, regardless of host environment. The 
@@ -9,87 +20,85 @@ this case, even though the library is built on top of open source Linux
 binaries, you can run pyping2 on Windows, OSX, GNU/Linux, virtual machines, or 
 even ARM machines.
 
-The power of Docker is that it makes tools and applications portable. For a network analysis library like pyping2, this is an ideal use case -- the library and scripting can be developed and seamlessly deployed to different types of hardware in different locations.
+###Docker benefits
 
-##2. Requirements:
+The power of Docker is that it makes tools and applications portable, **without the need for setting up each machine, test. and reporting**. For a network analysis library like pyping2, this is an ideal use case -- the library and scripting can be developed and seamlessly deployed to different types of hardware in different locations. It is recommended to use a Docker on a Linux host or in a Linux VM -- for VMs, host OS should not impact performance. It is inadvisable to use Docker on OSX for pyping2.
 
-+ Network connection
-+ Docker v1.12 or later (for Docker option)
-
-We'll start with assuming your environment has both of these requirements. The
-portability of a Raspberry Pi (RPi) is a great use case for PyPing -- if you
-need to install Docker on your RPi, run this command: `curl https://get.docker.com | sh`. 
-If you receive errors about existing installs, remove previous installs of 
-Docker from your RPi with `sudo apt-get purge "docker*"`.
-
-##3. Production: Dockerized workflow 
-
-###Create the environment
-
-Getting started with pyping2 is easy -- you only need to pull the Docker image, 
-and finally spin up the container you will work in.
-
-As a first step, enter the directory where you downloaded or cloned the repo.
-
-###The Docker network
+###Docker network
 
 There are different network drivers to use, host network will bypass reporting
 the Docker VM IP and is [as fast as host networking](https://www.elastic.co/blog/docker-networking)
 
-###Pull the Docker image
+###Requirements:
 
-~~Next, build the docker image using the Dockerfile.~~ As much as we all love
-building tools from source, for convenience, you can pull an image with all 
-tests and tools included:
++ Network connection
++ Docker v1.12 or later
 
-        docker pull victorclark/pyping2
+We'll start with assuming your environment has all requirements. 
 
-###The tests:
+<a name="production">
+##2. Production: Dockerized workflow 
 
-If you have a script (ships with example.py), you can run you tests with this docker command:
+This workflow will allow tests to run in Docker, copy to host, without ever needing to enter Docker container. If using a VM, it is recommended to do the Dockerized workflow in a shared folder with the host machine to enable shared access with host, VM, and Docker.
 
-        docker run --rm \                               #remove after use
-            --net=host \                                #this removes Docker NAT
-            -v {directory with pyping2.py}:/pyping2 \   # $(pwd)
-            victorclark/pyping2 \
-            python example.py
+###Build the environment
 
-It's easiest to run Docker in the same directory as you script, so pass the argument to -v like this: `-v $(pwd):pyping2`
+To build the environment, the image must be pulled from Docker Hub and a container created in order to use the library:
 
-###Attach container
+####Pull image
 
-Finally, attach the container to access the environment we will use for pyping2:
+        docker pull victorclark/pyping2:latest
 
-        docker attach pyping2
+####Build container
 
-You may need to hit enter twice to see the prompt change. You are now in the
-pyping2 container!
+If you have a custom script `custom.py` you'd like to use, reference example.py. Minimum change required is to add more URLs to the domain list.
 
-Return to the host machine from the pyping2 container anytime with `ctrl+p`, 
-`ctrl+q`.
-
-To stop the pyping2 container with the `exit` command or `ctrl+d`. Before you
-can reattach the container, you need to start the container again with:
-
-        docker start pyping2
-
-###Set timezone
-
-Docker uses the system time when writing test results and pcap files. If you'd like to set it to something different than UTC, use the command below:
-
-        dpkg-reconfigure tzdata
-
-##3. Development: Hacking on pyping2
-
-What to take a stab at pyping2? Great! This workflow's contents will help you along the way:
-
-###Spin up container
-
-Now spin up a container that will run the pyping2 library. Many ways to do it,
-here's a suggestion:
+Now move to the directory where you have your custom script and build your container:
 
         docker run -itd \
-            --net=host \                                #this removes Docker NAT
-            -v {directory with pyping2.py}:/pyping2 \
-            --name [name for container] \
-            victorclark/pyping2
+        --name pyping2 \
+        --net=host \
+        -v $(pwd):/from_host \
+        victorclark/pyping2:latest
+
+If all goes well, you should see the container ID printed. *Note that if your script is in a shared folder from the host machine, any edits from the host machine will be read by Docker.*
+
+###Run the script
+
+Now we can run your custom script `custom.py` with a single command:
+
+        docker exec pyping2 python /from_host/custom.py
+
+You should see output similar to:
+
+        tcpdump: listening on eth0, link-type EN10MB (Ethernet), capture size 262144 bytes
+        174 packets captured
+        174 packets received by filter
+        0 packets dropped by kernel
+        ***Hit enter to continue on IPython....
+        ***Performing lft on: www.docker.com
+        ***Performing lft on: www.github.com
+        ***Performing lft on: www.mozilla.org
+        ***lft report generated: pyping2_results/2017_01_25/20_02_56.csv
+        ***pcap written to: pyping2_results/2017_01_25/20_02_56.pcap
+
+All results are written to the container, so we will need a way to copy them to the VM
+
+###Copy results to host
+
+Copy the test results to your current directory with:
+
+        docker cp pyping2:/pyping2/pyping2_results/ .
+
+*Note if you are in a shared folder from the host, this will also copy to the host machine.*
+
+###Stop and remove container:
+
+How that the results have been copied, the containers can be stopped and removed. Containers are meant to be ephemeral; when you are done, stop and remove the container:
+
+**NOTE THAT ANY DATA NOT COPIED BEFORE REMOVING A CONTAINER WILL BE LOST**
+        
+        docker stop pyping2
+        docker rm pyping2
+
+That's it for the Dockerized workflow!
