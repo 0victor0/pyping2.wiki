@@ -17,12 +17,18 @@ Pyping2 is a Python library for testing network infrastructure. To assit with po
 [Check out the Docker page](Docker.md) to see how you can run tests in a few commands!
 
 <a name="quickstart"></a>
-##2. Quickstart
+##2. Quickstart: single line and script flows
 
-An overview of the workflow:
+Here's how you would use pyping2 in a single line flow:
+
+        python -m pyping2 [your csv of URLs]
+
+Note that you will need root access for this.
+
+An overview of a script workflow:
 
         import pyping2
-        a = pyping2.targets(["www.pingtest.com", "www.cnn.com"])
+        a = pyping2.Targets(["www.pingtest.com", "www.cnn.com"])
         a.tcpdump_start()
         a.tests()
         a.report()
