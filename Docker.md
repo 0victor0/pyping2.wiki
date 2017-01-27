@@ -22,7 +22,7 @@ even ARM machines.
 
 ###Docker benefits
 
-The power of Docker is that it makes tools and applications portable, **without the need for setting up each machine, test. and reporting**. For a network analysis library like pyping2, this is an ideal use case -- the library and scripting can be developed and seamlessly deployed to different types of hardware in different locations. It is recommended to use a Docker on a Linux host or in a Linux VM -- for VMs, host OS should not impact performance. It is inadvisable to use Docker on OSX for pyping2.
+The power of Docker is that it makes tools and applications portable, **without the need for setting up each machine, test. and reporting**. For a network analysis library like pyping2, this is an ideal use case -- the library and tests can be developed and seamlessly deployed to different types of hardware in different locations. It is recommended to use a Docker on a Linux host or in a Linux VM -- for VMs, host OS should not impact performance. It is inadvisable to use Docker on OSX for pyping2.
 
 ###Docker network
 
@@ -51,9 +51,7 @@ To build the environment, the image must be pulled from Docker Hub and a contain
 
 ####Build container
 
-If you have a custom script `custom.py` you'd like to use, reference example.py. Minimum change required is to add more URLs to the domain list.
-
-Now move to the directory where you have your custom script and build your container:
+Now move to the directory where you have your CSV of URLs and build your container:
 
         docker run -itd \
         --name pyping2 \
@@ -61,13 +59,13 @@ Now move to the directory where you have your custom script and build your conta
         -v $(pwd):/from_host \
         victorclark/pyping2:latest
 
-If all goes well, you should see the container ID printed. *Note that if your script is in a shared folder from the host machine, any edits from the host machine will be read by Docker.*
+If all goes well, you should see the container ID printed. *Note that if your CSV is in a shared folder from the host machine, any edits from the host machine will be read by Docker.*
 
-###Run the script
+###Run pyping2 on the CSV of URLs
 
-Now we can run your custom script `custom.py` with a single command:
+Now we can run your tests with a single commandL
 
-        docker exec pyping2 python /from_host/custom.py
+        docker exec python -m pyping2 [your csv file]
 
 You should see output similar to:
 
