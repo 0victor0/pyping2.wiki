@@ -2,7 +2,7 @@
 
 ##Contents
 
-[1. Docker intro](#dockerintro) 
+[1. Docker intro](#dockerintro)<br>
 [2. Production](#production)
 
 + Docker intro: some background on Docker
