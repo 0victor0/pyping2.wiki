@@ -22,15 +22,19 @@ Pyping2 is a Python library for testing network infrastructure. To assit with po
 
 Here's how you would use pyping2 in a single line flow:
 
-        python -m pyping2 [your csv of URLs]
+        python -m pyping2 [your csv of URLs] [optional: name of your network interface]
 
-Note that you will need root access for this.
+**Note:**
+
++ **you will need root access for this.**
++ **if you do not specify network interface, pyping2 defaults to eth0**
 
 An overview of a script workflow:
 
         import pyping2
         a = pyping2.Targets(["www.pingtest.com", "www.cnn.com"])
-        a.tcpdump_start()
+        interface = "eth0"
+        a.tcpdump_start(interface)
         a.tests()
         a.report()
         a.tcpdump_stop()
@@ -100,16 +104,17 @@ After the test completed, you can generate a report `results_lft.csv` timestampe
 <a name="example"></a>
 ##6. Example script
 
-Here's what an example script would look like (taken from [example.py](example.py):
+Here's what an example script would look like (taken from example.py):
 
         #! /usr/bin/python
 
         import pyping2
 
         domains = ["www.pingtest.com", "www.cnn.com", "www.amazon.com"]
+        interface = "eth0"
 
-        a = pyping2.targets(domains)
-        a.tcpdump_start("eth0")
+        a = pyping2.Targets(domains)
+        a.tcpdump_start(interface)
         a.tests()
         a.report()
         a.tcpdump_stop()
@@ -129,8 +134,6 @@ This repo is automatically built in Docker, image versions correspond to repo ve
 
 Examples:
 
-+ Major revision: switching base image, major feature additions 
-+ Minor revision: adding new methods, adding source libraries in Dockerfile, e.g. `RUN curl -X GET [URL]`
++ Major revision: public release
++ Minor revision: test releases: adding new methods, adding source libraries in Dockerfile, e.g. `RUN curl -X GET [URL]`
 + Hotfix: any changes that need to be pushed prior to a minor revision.
-
-A new commit to the master branch will have an accompanying version update.
