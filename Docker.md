@@ -53,11 +53,11 @@ To build the environment, the image must be pulled from Docker Hub and a contain
 
 Now move to the directory where you have your CSV of URLs and build your container:
 
-        docker run -itd \
-        --name pyping2 \
-        --net=host \
-        -v $(pwd):/from_host \
-        victorclark/pyping2:latest
+        docker run -itd \               #start a container and run in the backround
+        --name pyping2_container \      #give the container a name
+        --net=host \                    #specify host network adapter
+        -v $(pwd):/from_host \          #mount your current directory with CSV
+        victorclark/pyping2:latest      #Use the pyping2 image
 
 If all goes well, you should see the container ID printed. *Note that if your CSV is in a shared folder from the host machine, any edits from the host machine will be read by Docker.*
 
@@ -65,7 +65,7 @@ If all goes well, you should see the container ID printed. *Note that if your CS
 
 Now we can run your tests with a single commandL
 
-        docker exec python -m pyping2 [your csv file]
+        python -m pyping2 [your csv of URLs] [optional: name of your network interface]
 
 You should see output similar to:
 
