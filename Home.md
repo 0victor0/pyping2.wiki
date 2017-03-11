@@ -32,9 +32,10 @@ Here's how you would use pyping2 in a single line flow:
 An overview of a script workflow:
 
         import pyping2
-        a = pyping2.Targets(["www.pingtest.com", "www.cnn.com"])
         interface = "eth0"
-        a.tcpdump_start(interface)
+        domains = ["www.pingtest.com", "www.cnn.com"]
+        a = pyping2.Targets(domains, interface)
+        a.tcpdump_start()
         a.tests()
         a.report()
         a.tcpdump_stop()
