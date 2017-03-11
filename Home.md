@@ -114,8 +114,8 @@ Here's what an example script would look like (taken from example.py):
         domains = ["www.pingtest.com", "www.cnn.com", "www.amazon.com"]
         interface = "eth0"
 
-        a = pyping2.Targets(domains)
-        a.tcpdump_start(interface)
+        a = pyping2.Targets(domains, interface)
+        a.tcpdump_start()
         a.tests()
         a.report()
         a.tcpdump_stop()
